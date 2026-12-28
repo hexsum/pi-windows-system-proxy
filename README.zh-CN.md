@@ -4,27 +4,27 @@
 
 进程级 Pi 扩展：通过 Windows 事件跟随当前用户的**系统静态代理，无周期轮询**。不修改 Windows 代理设置或系统路由。
 
-**0.2.0：初始公开预览版。** startup race 修复已通过隔离回归。GitHub 仓库/tag 发布正在进行；下方 Git 安装将使用包含已提交预编译产物的 `v0.2.0`，待 tag 可用后使用。**npm 尚未发布，下方 npm registry 安装命令仅在发布确认后可用。** 本预览版不表示已完成所有 Pi/Pi Web 组合的端到端或长稳验证，也不表示 GitHub CI 已经通过。
+**0.2.0：初始公开预览版。** 源码与发布：<https://github.com/hexsum/pi-windows-system-proxy>。startup race 修复已通过隔离回归。可通过 GitHub 或 npm 安装。本预览版不表示已完成所有 Pi/Pi Web 组合的端到端或长稳验证。
 
 ## 环境与安装
 
 - Windows，安装 .NET Framework 4.x。原生 helper 使用系统 Framework 编译器构建，不是现代 .NET。
-- Node.js >=22.19.0；CI 使用 Node.js 24。使用扩展需要 Pi 宿主。
+- Node.js >=22.19.0；已在 Node.js 24 上测试。使用扩展需要 Pi 宿主。
 - 运行时依赖 `undici` **8.12.4**；`@earendil-works/pi-coding-agent` 为 **optional peer**，由宿主提供，不重复捆绑宿主。
 
-公开仓库及 tag 可用后：
+从已验证的 GitHub Release tag 安装（无需发布到 npm registry）：
 
 ```text
 pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.0
 ```
 
-计划中的 npm 安装方式——**尚未发布，发布确认后才可用**：
+通过 npm 安装：
 
 ```text
 pi install npm:pi-windows-system-proxy@0.2.0
 ```
 
-0.2.0 包使用预编译 `dist/index.js`，包含 `bin/ProxyWatch.exe` 和 `native/` 原生源码。`v0.2.0` Git tag 将包含已提交的预构建 `dist` 和 `bin`：Pi 的 Git installer 默认执行 `npm install`，不会额外 build。最终用户无需编译器或安装时构建。Git 安装不依赖 npm registry 发布。
+0.2.0 包使用预编译 `dist/index.js`，包含 `bin/ProxyWatch.exe` 和 `native/` 原生源码。`v0.2.0` Git tag 包含已提交的预构建 `dist` 和 `bin`：Pi 的 Git installer 默认执行 `npm install`，不会额外 build。最终用户无需编译器或安装时构建。
 
 ### 安装本地 tarball
 
@@ -34,7 +34,7 @@ pi install npm:pi-windows-system-proxy@0.2.0
 pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.0.tgz"
 ```
 
-将占位路径替换为本地构建或下载的 tarball 的绝对路径。此方式安装的是**标准 npm 管理副本并完成 Pi 注册**，不是实时引用开发目录，也无需先发布 npm registry。GitHub Release tarball 可用后同样适用。单独执行 `npm install <tarball路径.tgz>` 仅安装 npm 包，不会自行完成 Pi 注册。
+将占位路径替换为本地构建或下载的 tarball 的绝对路径。此方式安装的是**标准 npm 管理副本并完成 Pi 注册**，不是实时引用开发目录，也无需先发布 npm registry。GitHub Release tarball 同样适用。单独执行 `npm install <tarball路径.tgz>` 仅安装 npm 包，不会自行完成 Pi 注册。
 
 登记后应完整重启 Pi 后端（使用 Pi Web 时也应重启其后端）。`pi list` 只能确认登记，不证明已运行的后端已经加载。开发时可用 `pi install <检出目录的绝对路径>`。
 
@@ -87,7 +87,7 @@ pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.
 
 **无遥测。** 不会自动向外部服务发送代理设置，也不把代理配置、请求内容、账号持久化到日志文件。实际应用网络请求仍按所选代理/绕过规则及系统路由发出，并不保证离线或匿名。状态输出和诊断可能包含代理端点，分享前请脱敏。
 
-仓库可用且开启私密漏洞报告后，通过 [GitHub Security Advisory](https://github.com/hexsum/pi-windows-system-proxy/security/advisories/new) 私密披露，详见 [SECURITY.md](SECURITY.md)。不提供私有邮箱。
+如已开启私密漏洞报告，通过 [GitHub Security Advisory](https://github.com/hexsum/pi-windows-system-proxy/security/advisories/new) 私密披露，详见 [SECURITY.md](SECURITY.md)。不提供私有邮箱。
 
 ## 验证与维护
 
@@ -95,7 +95,7 @@ pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.
 
 **尚未完成所有 Pi/Pi Web 组合的长稳端到端验收。** 真实 provider API/SSE/WebSocket、宿主升级、第三方工具、已有/新建 MCP 与 worker 均需部署环境验证。隔离测试不等于全部生产流量已通过，尤其不能代替 startup race 的真实首请求回归。
 
-构建和 CI 见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新或回滚后完整重启后端，不能保证 `/reload` 替换进程级单例。**如果已经加载 0.1.x，必须完整重启后端，才能启用 0.2.0 的 startup 修复。**卸载使用 `pi remove <安装时使用的来源>`，然后重启。优先只移除本包登记，不要整份覆盖其他设置。
+本地开发和构建见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新或回滚后完整重启后端，不能保证 `/reload` 替换进程级单例。**如果已经加载 0.1.x，必须完整重启后端，才能启用 0.2.0 的 startup 修复。**卸载使用 `pi remove <安装时使用的来源>`，然后重启。优先只移除本包登记，不要整份覆盖其他设置。
 
 ## 许可
 

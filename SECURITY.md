@@ -2,7 +2,7 @@
 
 ## Release and support status
 
-0.2.0 is the initial public preview; GitHub repository/tag publication is in progress and npm has not been published. Its startup-race fix has passed isolated regression tests, not comprehensive real Pi/Pi Web end-to-end or long-running acceptance. Version 0.1.0 was a private prototype, not a supported public release. After publication, fixes will target the latest public release; older versions may require upgrading. A backend that has already loaded 0.1.x must be fully restarted to activate the 0.2.0 fix.
+0.2.0 is the initial public preview, distributed through the GitHub release tag and npm registry. Its startup-race fix has passed isolated regression tests, not comprehensive real Pi/Pi Web end-to-end or long-running acceptance. Version 0.1.0 was a private prototype, not a supported public release. Fixes target the latest public release; older versions may require upgrading. A backend that has already loaded 0.1.x must be fully restarted to activate the 0.2.0 fix.
 
 ## Private disclosure
 
@@ -10,7 +10,7 @@ Use GitHub's private vulnerability reporting / Security Advisory feature:
 
 https://github.com/hexsum/pi-windows-system-proxy/security/advisories/new
 
-The repository must first exist and maintainers must enable private vulnerability reporting. If the private reporting form is not available, do not post vulnerability details in a public issue; wait for that channel to be enabled. There is no private security email address for this project. No response-time guarantee or bug bounty is offered.
+If private vulnerability reporting is enabled for the repository, use the form above. If it is not available, do not post vulnerability details in a public issue; wait for that channel to be enabled. There is no private security email address for this project. No response-time guarantee or bug bounty is offered.
 
 Include the affected version/commit, Windows/Node/Pi host versions, a minimal reproduction using synthetic endpoints, expected vs. actual behavior, and the security impact. Redact credentials, model keys, proxy endpoints, personal paths/usernames, private network details, and complete host settings. Do not include real private traffic or data from other people. Coordinate any public disclosure through the advisory.
 

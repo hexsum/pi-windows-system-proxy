@@ -4,27 +4,27 @@
 
 A process-level Pi extension that follows the current Windows user's **static system proxy through events, not periodic polling**. It does not change Windows proxy settings or system routing.
 
-**0.2.0 — initial public preview.** The startup-race fix has passed isolated regression tests. GitHub repository/tag publication is in progress; the Git installation below will use `v0.2.0` with committed prebuilt artifacts once available. **The npm package has not been published; the npm registry command below is only usable after publication is confirmed.** This preview does not imply comprehensive Pi/Pi Web end-to-end or long-running validation, or that GitHub CI has already passed.
+**0.2.0 — initial public preview.** Source and release: <https://github.com/hexsum/pi-windows-system-proxy>. The startup-race fix has passed isolated regression tests. Install from GitHub or npm. This preview does not imply comprehensive Pi/Pi Web end-to-end or long-running validation.
 
 ## Requirements and installation
 
 - Windows with .NET Framework 4.x; the native helper is built with the installed Framework compiler, not modern .NET.
-- Node.js >=22.19.0; CI targets Node.js 24. A Pi host is required to use the extension.
+- Node.js >=22.19.0; tested with Node.js 24. A Pi host is required to use the extension.
 - Runtime dependency: `undici` **8.12.4**. `@earendil-works/pi-coding-agent` is an **optional peer**, provided by the host rather than bundled as another runtime host.
 
-Once the public repository and tag are available:
+Install from the verified GitHub release tag (no npm registry publication required):
 
 ```text
 pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.0
 ```
 
-Planned npm installation — **not available until npm publication is confirmed**:
+Install from npm:
 
 ```text
 pi install npm:pi-windows-system-proxy@0.2.0
 ```
 
-The 0.2.0 package uses precompiled `dist/index.js` and includes `bin/ProxyWatch.exe` and native source under `native/`. The `v0.2.0` Git tag will include committed prebuilt `dist` and `bin` artifacts: Pi's Git installer runs `npm install` without a build by default. End users do not need a compiler or install-time build step. Git installation does not require npm registry publication.
+The 0.2.0 package uses precompiled `dist/index.js` and includes `bin/ProxyWatch.exe` and native source under `native/`. The `v0.2.0` Git tag includes committed prebuilt `dist` and `bin` artifacts: Pi's Git installer runs `npm install` without a build by default. End users do not need a compiler or install-time build step.
 
 ### Install a local package tarball
 
@@ -34,7 +34,7 @@ Pi's package manager has been verified to accept a local `.tgz` through its npm 
 pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.0.tgz"
 ```
 
-Replace the placeholder with the absolute path to a locally built or downloaded tarball. This installs a **standard npm-managed copy and registers it with Pi**, not a live development checkout; npm registry publication is not required. A GitHub Release tarball can use this same path once one is available. Plain `npm install <path-to-tarball.tgz>` installs an npm package but does not itself register it with Pi.
+Replace the placeholder with the absolute path to a locally built or downloaded tarball. This installs a **standard npm-managed copy and registers it with Pi**, not a live development checkout; npm registry publication is not required. A GitHub Release tarball can use this same path. Plain `npm install <path-to-tarball.tgz>` installs an npm package but does not itself register it with Pi.
 
 After registering the extension, fully restart the Pi backend (including Pi Web, if used). `pi list` confirms registration, not that an already-running backend has loaded it. Local development installation uses `pi install <absolute-path-to-checkout>`.
 
@@ -87,7 +87,7 @@ Commands affect **all sessions sharing that backend process**. `off` restores th
 
 **No telemetry.** The extension does not automatically send proxy settings to external services, or persist proxy settings/request contents/accounts to log files. Actual application network requests still leave the machine according to the selected proxy/bypass rules and system routing. This is not an offline or anonymity guarantee. Status output and diagnostics may reveal proxy endpoints; redact them before sharing.
 
-Report vulnerabilities through [GitHub private security advisories](https://github.com/hexsum/pi-windows-system-proxy/security/advisories/new) once the repository is available and private reporting is enabled. See [SECURITY.md](SECURITY.md).
+Report vulnerabilities through [GitHub private security advisories](https://github.com/hexsum/pi-windows-system-proxy/security/advisories/new) if private reporting is enabled. See [SECURITY.md](SECURITY.md).
 
 ## Validation and maintenance
 
@@ -95,7 +95,7 @@ The isolated test suite passes **35 tests**, including startup immediate-first-r
 
 **Not all Pi/Pi Web combinations have completed long-running end-to-end acceptance.** Real provider API/SSE/WebSocket traffic, host upgrades, third-party tools, existing/new MCP processes, and workers require deployment-specific validation. Isolated tests are not evidence that all production traffic is covered.
 
-For builds and CI see [CONTRIBUTING.md](CONTRIBUTING.md). After upgrades or rollback, fully restart the backend; `/reload` alone is not guaranteed to replace a process singleton. **If 0.1.x was already loaded, a complete backend restart is required to activate the 0.2.0 startup fix.** Remove the installed source using `pi remove <the-source-used-for-installation>`, then restart. Prefer removing only this package registration over replacing an entire settings file.
+For local development and builds see [CONTRIBUTING.md](CONTRIBUTING.md). After upgrades or rollback, fully restart the backend; `/reload` alone is not guaranteed to replace a process singleton. **If 0.1.x was already loaded, a complete backend restart is required to activate the 0.2.0 startup fix.** Remove the installed source using `pi remove <the-source-used-for-installation>`, then restart. Prefer removing only this package registration over replacing an entire settings file.
 
 ## License
 
