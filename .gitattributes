@@ -1,0 +1,22 @@
+# Normalize text in the repository; use platform-appropriate script checkouts.
+* text=auto
+*.md text eol=lf
+LICENSE text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.cs text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Prebuilt distribution artifacts must not undergo text conversion.
+*.exe binary
+*.dll binary
+*.tgz binary
+*.zip binary

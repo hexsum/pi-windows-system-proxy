@@ -1,0 +1,10 @@
+node_modules/
+artifacts/
+*.log
+.tmp/
+*.tgz
+*.pdb
+.env
+.env.*
+.npmrc
+.pi/
