@@ -1,8 +1,7 @@
 
 import { getProcessManager } from './manager.mjs';
 
-export default function windowsSystemProxy(pi              ) {
-  const manager = getProcessManager();
+export default function windowsSystemProxy(pi              , manager = getProcessManager()) {
   const token = {};
   let lastNotice = '';
 

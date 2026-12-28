@@ -10,6 +10,24 @@ import { SystemProxyDispatcher, protectedClient, protectedOrigin } from '../src/
 
 async function fixture(t, { initialize = true } = {}) {
   const sockets = new Set();
+  async function listenSafe(server) {
+    // fetch() rejects standard "bad ports" (e.g. 6000/6667/10080), so never bind to an OS-assigned one blindly.
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const port = 30000 + Math.floor(Math.random() * 20000);
+      try {
+        await new Promise((resolve, reject) => {
+          const onError = error => { server.off('listening', onListening); reject(error); };
+          const onListening = () => { server.off('error', onError); resolve(); };
+          server.once('error', onError); server.once('listening', onListening);
+          server.listen(port, '127.0.0.1');
+        });
+        return;
+      } catch (error) {
+        if (error.code !== 'EADDRINUSE') throw error;
+      }
+    }
+    throw new Error('Could not bind a local test port');
+  }
   const origin = http.createServer((req, res) => {
     if (req.url === '/stream') {
       res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -26,7 +44,7 @@ async function fixture(t, { initialize = true } = {}) {
   let connections = 0;
   for (const server of [origin, proxy]) {
     server.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
-    server.listen(0, '127.0.0.1'); await once(server, 'listening');
+    await listenSafe(server);
   }
   proxy.on('connect', (_req, downstream, head) => {
     connections++;

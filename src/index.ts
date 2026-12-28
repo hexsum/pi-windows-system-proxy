@@ -1,8 +1,7 @@
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { getProcessManager } from './manager.mjs';
 
-export default function windowsSystemProxy(pi: ExtensionAPI) {
-  const manager = getProcessManager();
+export default function windowsSystemProxy(pi: ExtensionAPI, manager = getProcessManager()) {
   const token = {};
   let lastNotice = '';
 
