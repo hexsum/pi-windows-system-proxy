@@ -4,7 +4,7 @@
 
 A process-level Pi extension that follows the current Windows user's **static system proxy through events, not periodic polling**. It does not change Windows proxy settings or system routing.
 
-**0.2.0 — initial public preview.** Source and release: <https://github.com/hexsum/pi-windows-system-proxy>. The startup-race fix has passed isolated regression tests. Install from GitHub or npm. This preview does not imply comprehensive Pi/Pi Web end-to-end or long-running validation.
+**0.2.1 — initial public preview.** Source and release: <https://github.com/hexsum/pi-windows-system-proxy>. The startup-race fix has passed isolated regression tests. Install from GitHub or npm. This preview does not imply comprehensive Pi/Pi Web end-to-end or long-running validation.
 
 ## Requirements and installation
 
@@ -15,23 +15,23 @@ A process-level Pi extension that follows the current Windows user's **static sy
 Install from the verified GitHub release tag (no npm registry publication required):
 
 ```text
-pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.0
+pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.1
 ```
 
 Install from npm:
 
 ```text
-pi install npm:pi-windows-system-proxy@0.2.0
+pi install npm:pi-windows-system-proxy@0.2.1
 ```
 
-The 0.2.0 package uses precompiled `dist/index.js` and includes `bin/ProxyWatch.exe` and native source under `native/`. The `v0.2.0` Git tag includes committed prebuilt `dist` and `bin` artifacts: Pi's Git installer runs `npm install` without a build by default. End users do not need a compiler or install-time build step.
+The 0.2.1 package uses precompiled `dist/index.js` and includes `bin/ProxyWatch.exe` and native source under `native/`. The `v0.2.1` Git tag includes committed prebuilt `dist` and `bin` artifacts: Pi's Git installer runs `npm install` without a build by default. End users do not need a compiler or install-time build step.
 
 ### Install a local package tarball
 
 Pi's package manager has been verified to accept a local `.tgz` through its npm source syntax:
 
 ```text
-pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.0.tgz"
+pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.1.tgz"
 ```
 
 Replace the placeholder with the absolute path to a locally built or downloaded tarball. This installs a **standard npm-managed copy and registers it with Pi**, not a live development checkout; npm registry publication is not required. A GitHub Release tarball can use this same path. Plain `npm install <path-to-tarball.tgz>` installs an npm package but does not itself register it with Pi.
@@ -46,6 +46,10 @@ After registering the extension, fully restart the Pi backend (including Pi Web,
 - A stable Undici dispatcher updates routing and connection pools when configuration changes. Existing requests are allowed to drain where possible; registry state is not queried per packet.
 - Normal final-session shutdown restores dispatcher/environment state only while the extension still owns it. Reload/new/resume/fork handoffs retain a process-level lease. The helper exits when its parent exits.
 - Normal operation does not replace global `fetch`; it bridges through the Undici global dispatcher.
+
+### Pi Web integration
+
+When the extension runs inside Pi Web, it synchronizes Pi Web's own **Network proxy** setting through the local `/api/http-proxy` route instead of fighting it with a second dispatcher. Enabling the Windows static proxy turns the settings switch on and shows the address; turning it off disables the setting again. `HTTP_PROXY`/`HTTPS_PROXY` are not injected into the Pi Web process in this mode, so the settings page stays consistent; only `NO_PROXY` is maintained for loopback/bypass. Pi Web itself then applies the proxy to its managed requests. Outside Pi Web (Pi CLI), the extension uses its own Undici dispatcher and environment synchronization as before.
 
 ## Supported configuration and precedence
 
@@ -91,11 +95,11 @@ Report vulnerabilities through [GitHub private security advisories](https://gith
 
 ## Validation and maintenance
 
-The isolated test suite passes **35 tests**, including startup immediate-first-request, initialization-failure, bounded-queue, and cancellation regressions. It also covers policy parsing, PAC/WPAD rejection, bypass matching, HTTP CONNECT forwarding, no silent direct fallback, streaming continuity, new Undici WebSocket connections, lifecycle/ownership handling, environment aliases, and cancellation/error handling. Native tests use temporary registry keys and clean them up; they do not rewrite the real system proxy. Initial smoke checks exercised the actual Pi loader without model requests, read-only system snapshots, and a simulated two-session lifecycle.
+The isolated test suite passes **42 tests**, including startup immediate-first-request, initialization-failure, bounded-queue, cancellation, and Pi Web native-setting synchronization regressions. It also covers policy parsing, PAC/WPAD rejection, bypass matching, HTTP CONNECT forwarding, no silent direct fallback, streaming continuity, new Undici WebSocket connections, lifecycle/ownership handling, environment aliases, and cancellation/error handling. Native tests use temporary registry keys and clean them up; they do not rewrite the real system proxy. Initial smoke checks exercised the actual Pi loader without model requests, read-only system snapshots, and a simulated two-session lifecycle.
 
 **Not all Pi/Pi Web combinations have completed long-running end-to-end acceptance.** Real provider API/SSE/WebSocket traffic, host upgrades, third-party tools, existing/new MCP processes, and workers require deployment-specific validation. Isolated tests are not evidence that all production traffic is covered.
 
-For local development and builds see [CONTRIBUTING.md](CONTRIBUTING.md). After upgrades or rollback, fully restart the backend; `/reload` alone is not guaranteed to replace a process singleton. **If 0.1.x was already loaded, a complete backend restart is required to activate the 0.2.0 startup fix.** Remove the installed source using `pi remove <the-source-used-for-installation>`, then restart. Prefer removing only this package registration over replacing an entire settings file.
+For local development and builds see [CONTRIBUTING.md](CONTRIBUTING.md). After upgrades or rollback, fully restart the backend; `/reload` alone is not guaranteed to replace a process singleton. **If 0.1.x or 0.2.0 was already loaded, a complete backend restart is required to activate the 0.2.1 Pi Web synchronization and earlier startup fix.** Remove the installed source using `pi remove <the-source-used-for-installation>`, then restart. Prefer removing only this package registration over replacing an entire settings file.
 
 ## License
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — Pi Web native proxy synchronization
+
+- In Pi Web processes, sync Windows static proxy changes to Pi Web's own `/api/http-proxy` setting so the Network proxy switch and address reflect actual state (no separate env-var text conflict).
+- Avoid injecting `HTTP_PROXY`/`HTTPS_PROXY` in Pi Web mode; keep only `NO_PROXY` for loopback/bypass and let Pi Web's dispatcher apply the proxy. Generic Pi CLI mode retains the own-dispatcher path.
+- Recover plugin-owned settings after restart and yield to manually configured Pi Web/external proxy settings.
+- Isolated test suite expanded to 42 tests, including Pi Web API synchronization scenarios.
+
 ## 0.2.0 — Initial public preview
 
 First public MIT preview, available through the GitHub release tag and npm registry.

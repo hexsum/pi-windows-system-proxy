@@ -1,16 +1,42 @@
 {
   "name": "pi-windows-system-proxy",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Event-driven Windows static system proxy support for Pi, without periodic polling.",
   "license": "MIT",
   "type": "module",
-  "keywords": ["pi-package", "pi-extension", "windows", "system-proxy", "undici"],
-  "repository": { "type": "git", "url": "git+https://github.com/hexsum/pi-windows-system-proxy.git" },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "windows",
+    "system-proxy",
+    "undici"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hexsum/pi-windows-system-proxy.git"
+  },
   "homepage": "https://github.com/hexsum/pi-windows-system-proxy#readme",
-  "bugs": { "url": "https://github.com/hexsum/pi-windows-system-proxy/issues" },
-  "files": ["dist", "bin/ProxyWatch.exe", "native/ProxyWatch.cs", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", "SECURITY.md"],
-  "engines": { "node": ">=22.19.0" },
-  "pi": { "extensions": ["./dist/index.js"] },
+  "bugs": {
+    "url": "https://github.com/hexsum/pi-windows-system-proxy/issues"
+  },
+  "files": [
+    "dist",
+    "bin/ProxyWatch.exe",
+    "native/ProxyWatch.cs",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:native": "powershell.exe -NoProfile -File scripts/build-native.ps1",
@@ -20,8 +46,19 @@
     "test:native": "powershell.exe -NoProfile -File scripts/test-native.ps1",
     "test:extension": "node scripts/test-extension.mjs"
   },
-  "dependencies": { "undici": "8.12.4" },
-  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
-  "peerDependenciesMeta": { "@earendil-works/pi-coding-agent": { "optional": true } },
-  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" }
+  "dependencies": {
+    "undici": "8.12.4"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

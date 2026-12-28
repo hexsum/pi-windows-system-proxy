@@ -15,8 +15,8 @@ export default function windowsSystemProxy(pi: ExtensionAPI, manager = getProces
       }
       lastNotice = notice;
     }, { httpProxy: pi.getSettings().httpProxy, httpIdleTimeoutMs: pi.getSettings().httpIdleTimeoutMs });
-    if (ctx.hasUI && manager.implementationVersion !== '0.2.0') {
-      ctx.ui.notify('旧版代理管理器仍在后端进程中；请完整退出并重启 Pi Web，以启用初始化时序修复。', 'warning');
+    if (ctx.hasUI && manager.implementationVersion !== '0.2.1') {
+      ctx.ui.notify('旧版代理管理器仍在后端进程中；请完整退出并重启 Pi Web，以启用 Pi Web 原生网络代理同步。', 'warning');
     }
   });
 
@@ -30,8 +30,8 @@ export default function windowsSystemProxy(pi: ExtensionAPI, manager = getProces
     description: 'Windows 系统代理自动跟随：status / retry / on / off（后端进程共享）',
     handler: async (args, ctx) => {
       const action = args.trim().toLowerCase() || 'status';
-      if (action === 'off') manager.setEnabled(false);
-      else if (action === 'on' || action === 'retry') { manager.setEnabled(true); await manager.ready; }
+      if (action === 'off') await manager.setEnabled(false);
+      else if (action === 'on' || action === 'retry') { await manager.setEnabled(true); await manager.ready; }
       else if (action !== 'status') {
         ctx.ui.notify('用法：/system-proxy [status|retry|on|off]', 'info');
         return;

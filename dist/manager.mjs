@@ -2,6 +2,7 @@ import { getGlobalDispatcher, setGlobalDispatcher } from 'undici';
 import { SystemProxyDispatcher } from './dispatcher.mjs';
 import { watchWindowsProxy } from './watcher.mjs';
 import { EXPLICIT_PROXY_KEYS, PROXY_ENV_KEYS, parseSnapshot, policyKey, childNoProxy } from './policy.mjs';
+import { detectPiWebApi, PiWebProxyManager } from './piweb.mjs';
 
 export class ProxyManager {
   constructor({ env = process.env, platform = process.platform, getDispatcher = getGlobalDispatcher,
@@ -169,5 +170,7 @@ export class ProxyManager {
 const KEY = Symbol.for('pi-windows-system-proxy.manager.v1');
 export function getProcessManager() {
   // One object shared even when Pi loads the module separately for multiple sessions.
-  return globalThis[KEY] ??= new ProxyManager();
+  if (globalThis[KEY]) return globalThis[KEY];
+  const piWeb = detectPiWebApi();
+  return globalThis[KEY] = piWeb ? new PiWebProxyManager(piWeb) : new ProxyManager();
 }

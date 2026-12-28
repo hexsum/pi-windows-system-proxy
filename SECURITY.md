@@ -2,7 +2,7 @@
 
 ## Release and support status
 
-0.2.0 is the initial public preview, distributed through the GitHub release tag and npm registry. Its startup-race fix has passed isolated regression tests, not comprehensive real Pi/Pi Web end-to-end or long-running acceptance. Version 0.1.0 was a private prototype, not a supported public release. Fixes target the latest public release; older versions may require upgrading. A backend that has already loaded 0.1.x must be fully restarted to activate the 0.2.0 fix.
+0.2.1 is the current public preview, distributed through the GitHub release tag and npm registry. Its startup-race fix and Pi Web native proxy synchronization have passed isolated regression tests, not comprehensive real Pi/Pi Web end-to-end or long-running acceptance. Version 0.1.0 was a private prototype, not a supported public release. Fixes target the latest public release; older versions may require upgrading. A backend that has already loaded 0.1.x or 0.2.0 must be fully restarted to activate the 0.2.1 fixes.
 
 ## Private disclosure
 

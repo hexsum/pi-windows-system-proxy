@@ -4,7 +4,7 @@
 
 进程级 Pi 扩展：通过 Windows 事件跟随当前用户的**系统静态代理，无周期轮询**。不修改 Windows 代理设置或系统路由。
 
-**0.2.0：初始公开预览版。** 源码与发布：<https://github.com/hexsum/pi-windows-system-proxy>。startup race 修复已通过隔离回归。可通过 GitHub 或 npm 安装。本预览版不表示已完成所有 Pi/Pi Web 组合的端到端或长稳验证。
+**0.2.1：初始公开预览版。** 源码与发布：<https://github.com/hexsum/pi-windows-system-proxy>。startup race 修复已通过隔离回归。可通过 GitHub 或 npm 安装。本预览版不表示已完成所有 Pi/Pi Web 组合的端到端或长稳验证。
 
 ## 环境与安装
 
@@ -15,23 +15,23 @@
 从已验证的 GitHub Release tag 安装（无需发布到 npm registry）：
 
 ```text
-pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.0
+pi install git:github.com/hexsum/pi-windows-system-proxy@v0.2.1
 ```
 
 通过 npm 安装：
 
 ```text
-pi install npm:pi-windows-system-proxy@0.2.0
+pi install npm:pi-windows-system-proxy@0.2.1
 ```
 
-0.2.0 包使用预编译 `dist/index.js`，包含 `bin/ProxyWatch.exe` 和 `native/` 原生源码。`v0.2.0` Git tag 包含已提交的预构建 `dist` 和 `bin`：Pi 的 Git installer 默认执行 `npm install`，不会额外 build。最终用户无需编译器或安装时构建。
+0.2.1 包使用预编译 `dist/index.js`，包含 `bin/ProxyWatch.exe` 和 `native/` 原生源码。`v0.2.1` Git tag 包含已提交的预构建 `dist` 和 `bin`：Pi 的 Git installer 默认执行 `npm install`，不会额外 build。最终用户无需编译器或安装时构建。
 
 ### 安装本地 tarball
 
 已确认 Pi 包管理器支持使用 npm 来源语法安装本地 `.tgz`：
 
 ```text
-pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.0.tgz"
+pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.2.1.tgz"
 ```
 
 将占位路径替换为本地构建或下载的 tarball 的绝对路径。此方式安装的是**标准 npm 管理副本并完成 Pi 注册**，不是实时引用开发目录，也无需先发布 npm registry。GitHub Release tarball 同样适用。单独执行 `npm install <tarball路径.tgz>` 仅安装 npm 包，不会自行完成 Pi 注册。
@@ -46,6 +46,10 @@ pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.
 - 稳定的 Undici 调度器在配置变化时更新路由与连接池，已有请求尽量排空，不逐包查询注册表。
 - 最后一个会话正常结束时，只恢复扩展仍拥有的调度器/环境变量。reload/new/resume/fork 交接保留进程级租约。父进程退出时 helper 自行退出。
 - 正常运行不替换 global `fetch`，通过 Undici 全局调度器桥接。
+
+### Pi Web 集成
+
+扩展在 Pi Web 进程内运行时，通过本地 `/api/http-proxy` 接口同步 Pi Web 自己的**网络代理**配置，而不是再叠加一个独立调度器。开启 Windows 静态代理时，设置页开关会打开并显示代理地址；关闭时设置项也随之关闭。此时不会向 Pi Web 进程注入 `HTTP_PROXY`/`HTTPS_PROXY`，因此设置页显示一致；只为回环/绕过保留 `NO_PROXY`，由 Pi Web 自身对受管理请求应用代理。独立 Pi CLI 模式仍使用插件自己的 Undici 调度器和环境变量同步。
 
 ## 支持范围与优先级
 
@@ -91,11 +95,11 @@ pi install "npm:pi-windows-system-proxy@file:/path/to/pi-windows-system-proxy-0.
 
 ## 验证与维护
 
-隔离测试套件 **35 项通过**，包含启动即时首请求、初始化失败、队列上限与取消回归，并覆盖策略解析、PAC/WPAD 拒绝、绕过匹配、HTTP CONNECT、失败不自动直连、已有流完成、新建 Undici WebSocket、生命周期/所有权、环境变量别名、取消和错误处理。原生测试只写临时注册表测试键并清理，不改真实系统代理。初版 smoke 包括实际 Pi loader（无模型请求）、系统只读快照及模拟双会话生命周期。
+隔离测试套件 **42 项通过**，包含启动即时首请求、初始化失败、队列上限与取消、Pi Web 原生设置同步回归，并覆盖策略解析、PAC/WPAD 拒绝、绕过匹配、HTTP CONNECT、失败不自动直连、已有流完成、新建 Undici WebSocket、生命周期/所有权、环境变量别名、取消和错误处理。原生测试只写临时注册表测试键并清理，不改真实系统代理。初版 smoke 包括实际 Pi loader（无模型请求）、系统只读快照及模拟双会话生命周期。
 
 **尚未完成所有 Pi/Pi Web 组合的长稳端到端验收。** 真实 provider API/SSE/WebSocket、宿主升级、第三方工具、已有/新建 MCP 与 worker 均需部署环境验证。隔离测试不等于全部生产流量已通过，尤其不能代替 startup race 的真实首请求回归。
 
-本地开发和构建见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新或回滚后完整重启后端，不能保证 `/reload` 替换进程级单例。**如果已经加载 0.1.x，必须完整重启后端，才能启用 0.2.0 的 startup 修复。**卸载使用 `pi remove <安装时使用的来源>`，然后重启。优先只移除本包登记，不要整份覆盖其他设置。
+本地开发和构建见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新或回滚后完整重启后端，不能保证 `/reload` 替换进程级单例。**如果已经加载 0.1.x 或 0.2.0，必须完整重启后端，才能启用 0.2.1 的 Pi Web 原生设置同步和之前的 startup 修复。**卸载使用 `pi remove <安装时使用的来源>`，然后重启。优先只移除本包登记，不要整份覆盖其他设置。
 
 ## 许可
 
